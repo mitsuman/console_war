@@ -935,7 +935,7 @@ const BASE_COMPANY_SEEDS = [
     devSlots: 4,
     hasMillionSeller: false,
     hitCount: 0,
-    profile: '欧州のスポーツゲーム専門商社。多言語市場と代理店網に強いが、自社開発力は小さい。',
+    profile: '西欧州のスポーツゲーム専門商社。多言語市場と代理店網に強いが、自社開発力は小さい。',
   },
   {
     id: 'stardust',
@@ -1819,7 +1819,7 @@ const EXTRA_HARDWARE_SEEDS: CompanySeedData[] = [
     devSlots: 4,
     hasMillionSeller: false,
     hitCount: 0,
-    profile: '欧州の精密機器メーカー。堅牢な本体とスポーツ・シミュレーション向けの設計で域内市場を固める。',
+    profile: '西欧州の精密機器メーカー。堅牢な本体とスポーツ・シミュレーション向けの設計で域内市場を固める。',
   },
   {
     id: 'albion',

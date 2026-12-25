@@ -344,7 +344,7 @@ export default function WatchMode() {
         <div className="footer-copy">
           <span className="eyebrow">DISC WARS 199X / WATCH MODE PROTOTYPE</span>
           <p>
-            円盤は、安い。だから、在庫という賭けになる。— ROMカートリッジ期からCD-ROM、DVD-ROMへ。25年のゲーム産業を、日本・北米・欧州それぞれの業界紙で追う観戦用シミュレーション。
+            円盤は、安い。だから、在庫という賭けになる。— ROMカートリッジ期からCD-ROM、DVD-ROMへ。25年のゲーム産業を、世界11市場の業界紙とルート網で追う観戦用シミュレーション。
           </p>
           <small>
             企業・製品・出来事はすべてフィクション。パッケージ販売が中心。経営モードでは、輸出入、現地化、開発ライン、生産・在庫、損益計算まで扱う。

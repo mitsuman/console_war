@@ -332,7 +332,7 @@ export function ManagementTrade({ snapshot, playerId }: ManagementTradeProps) {
             </div>
             <p className="trade-panel__footnote">
               中古市場は発売からの経過月数に応じて拡大し、新作・新ハードの需要を一部置き換える。
-              北米・欧州より日本で大きい。地域ロックなしの本体は海外で並行輸入の影響も受ける。
+              日本は西欧州より中古流通が大きい。地域ロックなしの本体は海外で並行輸入の影響も受ける。
             </p>
           </section>
         </aside>

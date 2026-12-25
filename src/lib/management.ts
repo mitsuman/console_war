@@ -130,7 +130,7 @@ const PICK_NOTES: Record<
   union: {
     difficulty: '難しい',
     difficultyTone: 'hard',
-    outline: '欧州スポーツゲームの専門商社。資本と開発力は薄いが、欧州の販路が武器。',
+    outline: '西欧州スポーツゲームの専門商社。資本と開発力は薄いが、西欧州の販路が武器。',
   },
   stardust: {
     difficulty: '挑戦',

@@ -106,9 +106,13 @@ export function HardwareMarketPage({ history, index }: HardwareMarketPageProps) 
           })}
         </div>
         <p className="hardware-household-cumulative">
-          観測期間中の累計入替廃棄：日本 {formatUnits(households.lifetimeDiscardByMarket.jp, '台')} / 北米{' '}
-          {formatUnits(households.lifetimeDiscardByMarket.na, '台')} / 欧州{' '}
-          {formatUnits(households.lifetimeDiscardByMarket.eu, '台')}
+          観測期間中の累計入替廃棄：
+          {MARKET_IDS.map((market, index) => (
+            <span key={market}>
+              {index > 0 ? ' / ' : ''}
+              {MARKETS[market].name} {formatUnits(households.lifetimeDiscardByMarket[market], '台')}
+            </span>
+          ))}
         </p>
         <p className="hardware-household-note">
           ゲームをする世帯は市場ごとに毎年増える。各世帯はゲーム機を2台まで保有でき、上限を超える購入は既存の2台のどちらかを手放す。
