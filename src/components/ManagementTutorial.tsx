@@ -208,6 +208,10 @@ export function ManagementTutorial({ onClose }: ManagementTutorialProps) {
             <span>ハード開発ラインを1本開設してから本体を設計する。ハード開発中は固定費が2倍になる。</span>
           </div>
           <div>
+            <strong>世界11市場の制覇を目指す</strong>
+            <span>日本・北米・西欧州から始まり、隣接する市場へ順に販路を伸ばす。全11市場に進出し、企業価値で1位になれば世界制覇。倒産すれば、そこで終わり。</span>
+          </div>
+          <div>
             <strong>倒産しても終わりではない</strong>
             <span>別の会社、別のシード、あるいは観戦モードで同じ時代を眺められる。</span>
           </div>

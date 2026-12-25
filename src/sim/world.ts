@@ -69,7 +69,7 @@ export interface WorldCompanyPresence {
   distribution: Record<MarketId, number>;
 }
 
-function hasMarketPresence(company: WorldCompanyPresence, market: MarketId): boolean {
+export function hasMarketPresence(company: WorldCompanyPresence, market: MarketId): boolean {
   return company.home === market || company.distribution[market] > 0;
 }
 

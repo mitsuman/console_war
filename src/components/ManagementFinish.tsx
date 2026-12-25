@@ -1,9 +1,10 @@
 import type { CSSProperties } from 'react';
-import { MARKETS } from '../sim/data';
+import { MARKETS, MARKET_IDS } from '../sim/data';
 import type { History, MonthSnapshot } from '../sim/types';
 import { ERA_LABEL, SIMULATION_YEARS, dateLabel } from '../sim/time';
-import { formatOku, formatUnits } from '../lib/format';
+import { formatOku, formatPercent, formatUnits } from '../lib/format';
 import { findPlayer, getOwnOrganicMillionSellers, platformName } from '../lib/management';
+import { getWorldDominationStatus, worldMarketNames } from '../lib/worldDomination';
 import { ModalShell } from './ModalShell';
 
 interface ManagementFinishProps {
@@ -43,13 +44,18 @@ export function ManagementFinish({
   const totalConsoleUnits = ownConsoles.reduce((sum, console) => sum + console.lifetimeUnits, 0);
   const isBankrupt = reason === 'bankrupt';
   const isComplete = reason === 'complete';
+  const domination = getWorldDominationStatus(snapshot, playerId);
   const completionLine = isBankrupt
     ? `${dateLabel(snapshot.index)}、会社は力尽きた。`
-    : rank === 1
-      ? `あなたが、この${SIMULATION_YEARS}年の頂点に立った。`
-      : rank <= 3
-        ? '上位3社に食い込む経営だった。'
-        : '生き残った。それが何よりの成果だ。';
+    : domination?.conquered
+      ? `世界11市場を制覇し、企業価値の頂点に立った。`
+      : domination?.allMarketsEntered
+        ? '世界11市場に進出した。あとは企業価値の頂点を目指す。'
+        : rank === 1
+          ? `企業価値では世界一。だが、まだ${domination?.missingMarkets.length ?? 0}市場が未開拓だ。`
+          : rank <= 3
+            ? '上位3社に食い込む経営だった。'
+            : '生き残った。それが何よりの成果だ。';
   const kindLine =
     player.kind === 'hardware' ? 'ソフト会社からハードメーカーへ' : 'ソフト専業';
 
@@ -124,6 +130,62 @@ export function ManagementFinish({
           </div>
         </div>
       </section>
+
+      {domination ? (
+        <section className="finale-section finale-world-conquest" aria-label="世界制覇の結果">
+          <div className="finale-section__head">
+            <div>
+              <div className="eyebrow">WORLD CONQUEST / ALL MARKETS</div>
+              <h3>世界制覇</h3>
+            </div>
+            <span className={`world-conquest-badge ${domination.conquered ? 'is-conquered' : ''}`}>
+              {domination.conquered ? '世界制覇' : '未到'}
+            </span>
+          </div>
+          <div className="world-conquest-summary">
+            <div>
+              <span>進出市場</span>
+              <strong>
+                {domination.enteredCount} / {domination.marketCount}
+              </strong>
+            </div>
+            <div>
+              <span>世界企業価値</span>
+              <strong>
+                {domination.globalRank}位 / {domination.companyCount}社
+              </strong>
+            </div>
+            <div>
+              <span>世界売上シェア</span>
+              <strong>{formatPercent(domination.globalRevenueShare, 1)}</strong>
+            </div>
+          </div>
+          <div className="world-conquest-bar" aria-hidden="true">
+            <span
+              style={{
+                width: `${(domination.enteredCount / Math.max(1, domination.marketCount)) * 100}%`,
+              }}
+            />
+          </div>
+          <div className="world-conquest-markets">
+            {MARKET_IDS.map((market) => (
+              <span
+                key={market}
+                className={domination.enteredMarkets.includes(market) ? 'is-entered' : ''}
+              >
+                {MARKETS[market].shortName}
+              </span>
+            ))}
+          </div>
+          <p className="world-conquest-note">
+            {domination.conquered
+              ? '世界11市場すべてに進出し、企業価値でも1位。全世界の市場を制覇した。'
+              : domination.allMarketsEntered
+                ? '全市場に進出したが、企業価値1位には届かなかった。'
+                : `未進出: ${worldMarketNames(domination.missingMarkets)}。11市場への進出と企業価値1位で世界制覇。`}
+          </p>
+        </section>
+      ) : null}
 
       <section className="finale-section">
         <div className="finale-section__head">

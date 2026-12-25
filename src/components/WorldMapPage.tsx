@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
 import { MARKETS } from '../sim/data';
 import { dateLabel } from '../sim/time';
-import { formatOku, formatUnits } from '../lib/format';
+import { formatOku, formatPercent, formatUnits } from '../lib/format';
 import { buildWorldMapData, type WorldMarketSummary } from '../lib/worldMap';
+import { getWorldDominationStatus } from '../lib/worldDomination';
 import {
   MARKET_CONNECTIONS,
   WORLD_LAND_PATHS,
@@ -187,6 +188,15 @@ export function WorldMapPage({ history, index }: WorldMapPageProps) {
   const selectedSummary =
     data.summaries.find((summary) => summary.market === selected) ?? data.summaries[0];
   const selectedCount = data.summaries.length;
+  const leaders = [...snapshot.companies]
+    .filter((company) => company.status === 'active')
+    .sort((a, b) => b.firmValue - a.firmValue || a.id.localeCompare(b.id))
+    .slice(0, 5)
+    .map((company) => ({
+      company,
+      status: getWorldDominationStatus(snapshot, company.id),
+    }))
+    .filter((entry) => entry.status);
 
   return (
     <section className="world-page" aria-labelledby="world-map-title">
@@ -372,6 +382,38 @@ export function WorldMapPage({ history, index }: WorldMapPageProps) {
               <small className="world-region-card__route">接続: {routeNames(summary.market)}</small>
             </button>
           ))}
+        </div>
+      </section>
+
+      <section className="world-leaders" aria-labelledby="world-leaders-title">
+        <div className="world-panel__head">
+          <div>
+            <div className="eyebrow">WORLD DOMINATION STANDINGS</div>
+            <h3 id="world-leaders-title">世界制覇ランキング</h3>
+          </div>
+          <span>11市場への進出と企業価値1位で世界制覇</span>
+        </div>
+        <div className="world-leader-list">
+          {leaders.map((entry, index) => {
+            const status = entry.status!;
+            return (
+              <div
+                className={`world-leader-row ${status.conquered ? 'is-conquered' : ''}`}
+                key={entry.company.id}
+              >
+                <span className="world-leader-row__rank">{index + 1}</span>
+                <div className="world-leader-row__name">
+                  <strong>{entry.company.name}</strong>
+                  <small>{MARKETS[entry.company.home].name}拠点</small>
+                </div>
+                <span>市場 {status.enteredCount}/{status.marketCount}</span>
+                <span>世界売上 {formatPercent(status.globalRevenueShare, 1)}</span>
+                <span className="world-leader-row__status">
+                  {status.conquered ? '世界制覇' : '未到'}
+                </span>
+              </div>
+            );
+          })}
         </div>
       </section>
     </section>

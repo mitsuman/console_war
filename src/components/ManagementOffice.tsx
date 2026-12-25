@@ -11,7 +11,8 @@ import {
   isYearEndSeason,
   seasonIndex,
 } from '../sim/time';
-import { formatOku, formatUnits } from '../lib/format';
+import { formatOku, formatPercent, formatUnits } from '../lib/format';
+import { getWorldDominationStatus, worldMarketNames } from '../lib/worldDomination';
 import type { NewspaperData } from '../lib/narrator';
 import { MarketNewsTabs } from './MarketNewsTabs';
 import {
@@ -116,6 +117,7 @@ export function ManagementOffice({
   }
 
   const nextStart = snapshot.index + 1;
+  const worldDomination = getWorldDominationStatus(snapshot, playerId);
   const nextLabel = dateLabel(nextStart);
   const activeOwnConsoles = snapshot.consoles
     .filter((console) => console.ownerId === playerId && console.active)
@@ -662,6 +664,45 @@ export function ManagementOffice({
               <strong>{player.softwareStrength.toFixed(0)}</strong>
             </div>
           </div>
+
+          {worldDomination ? (
+            <div className="desk-conquest">
+              <div className="focus-section-title">
+                <span>世界制覇</span>
+                <span>WORLD CONQUEST</span>
+              </div>
+              <div className="desk-conquest__top">
+                <strong>
+                  {worldDomination.enteredCount}/{worldDomination.marketCount} 市場
+                </strong>
+                <span className={worldDomination.conquered ? 'is-conquered' : ''}>
+                  {worldDomination.conquered
+                    ? '制覇'
+                    : `世界企業価値 ${worldDomination.globalRank}位`}
+                </span>
+              </div>
+              <div className="desk-conquest__bar" aria-hidden="true">
+                <span
+                  style={{
+                    width: `${(worldDomination.enteredCount / Math.max(1, worldDomination.marketCount)) * 100}%`,
+                  }}
+                />
+              </div>
+              <div className="desk-conquest__meta">
+                <span>世界売上シェア {formatPercent(worldDomination.globalRevenueShare, 1)}</span>
+                <span>{worldDomination.enteredCount}/{worldDomination.marketCount} 市場に進出</span>
+              </div>
+              <small className="desk-conquest__note">
+                {worldDomination.conquered
+                  ? '11市場を制覇し、世界企業価値の頂点に立った。'
+                  : worldDomination.allMarketsEntered
+                    ? '全11市場に進出。世界企業価値1位で世界制覇。'
+                    : worldDomination.nextMarkets.length > 0
+                      ? `次の開拓候補: ${worldMarketNames(worldDomination.nextMarkets)}`
+                      : '接続する市場の販路を整えて、次の地域を開く。'}
+              </small>
+            </div>
+          ) : null}
 
           {activeConsoleProject ? (
             <div className="hardware-progress">
