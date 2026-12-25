@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CompanyFocus } from '../components/CompanyFocus';
 import { HardwareMarketPage } from '../components/HardwareMarketPage';
 import { SoftwareMarketPage } from '../components/SoftwareMarketPage';
+import { WorldMapPage } from '../components/WorldMapPage';
 import { CompanyRanking } from '../components/CompanyRanking';
 import { FinaleModal } from '../components/FinaleModal';
 import { PlayIcon } from '../components/Icons';
@@ -20,7 +21,7 @@ const DEFAULT_SEED = 37;
 const DEFAULT_FOCUS = 'globe';
 const SPEED_DELAYS: Record<WatchSpeed, number> = { 1: 1500, 3: 560, 10: 190 };
 
-type WatchPage = 'paper' | 'company' | 'hardware' | 'software';
+type WatchPage = 'paper' | 'company' | 'hardware' | 'software' | 'world';
 
 function readSeedFromUrl(): number {
   const value = new URLSearchParams(window.location.search).get('seed');
@@ -246,6 +247,14 @@ export default function WatchMode() {
         >
           ソフト市場
         </button>
+        <button
+          type="button"
+          className={page === 'world' ? 'is-active' : ''}
+          aria-pressed={page === 'world'}
+          onClick={() => switchPage('world')}
+        >
+          ワールドマップ
+        </button>
       </nav>
 
       {page === 'paper' && index === 0 && !playing ? (
@@ -320,6 +329,10 @@ export default function WatchMode() {
       ) : page === 'hardware' ? (
         <main className="watch-hardware-main">
           <HardwareMarketPage history={history} index={index} />
+        </main>
+      ) : page === 'world' ? (
+        <main className="watch-hardware-main">
+          <WorldMapPage history={history} index={index} />
         </main>
       ) : (
         <main className="watch-hardware-main">
