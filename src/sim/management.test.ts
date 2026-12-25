@@ -22,6 +22,7 @@ import { SIMULATION_MONTHS, START_YEAR, dateLabel, yearOf } from './time';
 import { GENRE_IDS } from './data';
 import { getForeignMarkets } from './trade';
 import { getBankStatus, getDevelopmentLineViews, getOwnOrganicMillionSellers } from '../lib/management';
+import { getEnterableWorldMarkets } from './world';
 import type {
   ConsoleDesign,
   ConsolePlan,
@@ -109,7 +110,10 @@ function botCommands(snapshot: MonthSnapshot): ManagementCommand[] {
     ap -= 1;
   }
   const foreignMarkets = getForeignMarkets(player.home);
-  const closedForeign = foreignMarkets.filter((market) => player.tradeModes[market] === 'closed');
+  const enterableForeign = new Set(getEnterableWorldMarkets(player));
+  const closedForeign = foreignMarkets.filter(
+    (market) => player.tradeModes[market] === 'closed' && enterableForeign.has(market),
+  );
 
   // A competent player opens export channels once the company can afford the first games.
   if (player.kind === 'software' && closedForeign.length > 0 && player.cash > 35 && ap > 0) {
@@ -246,9 +250,12 @@ function botCommands(snapshot: MonthSnapshot): ManagementCommand[] {
       salt += 1;
       for (const level of ['normal', 'high'] as const) {
         if (level === 'high' && player.cash < 90) continue;
-        const markets = closedForeign.length > 0 || foreignMarkets.some((m) => player.tradeModes[m] !== 'closed')
+        const enteredForeign = foreignMarkets.filter(
+          (market) => player.distribution[market] > 0,
+        );
+        const markets = enteredForeign.length > 0
           ? Object.fromEntries(
-              foreignMarkets.map((market) => [market, player.cash > 72 ? 'localized' : 'export']),
+              enteredForeign.map((market) => [market, player.cash > 72 ? 'localized' : 'export']),
             )
           : undefined;
         const basePlan: GamePlan = {
@@ -1334,5 +1341,33 @@ describe('management mode engine', () => {
       ),
     ).toBe(true);
     expect(latest.platformOffers.some((candidate) => candidate.ipId === offer!.ipId)).toBe(false);
+  });
+
+  it('requires route-connected markets before opening a far market', () => {
+    const session = new ManagementSession(37, 'kowa');
+    session.advanceMonth([]);
+    const blocked = session.advanceMonth([
+      { type: 'set-trade-policy', modes: { eu: 'export' } },
+    ]);
+    const blockedResult = blocked.commandResults.find(
+      (candidate) => candidate.type === 'set-trade-policy',
+    );
+    expect(blockedResult?.ok).toBe(false);
+    expect(blockedResult?.message).toContain('北米');
+
+    const northAmerica = session.advanceMonth([
+      { type: 'set-trade-policy', modes: { na: 'export' } },
+    ]);
+    expect(
+      northAmerica.commandResults.find((candidate) => candidate.type === 'set-trade-policy')
+        ?.ok,
+    ).toBe(true);
+
+    const europe = session.advanceMonth([
+      { type: 'set-trade-policy', modes: { eu: 'export' } },
+    ]);
+    expect(
+      europe.commandResults.find((candidate) => candidate.type === 'set-trade-policy')?.ok,
+    ).toBe(true);
   });
 });

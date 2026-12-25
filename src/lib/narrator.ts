@@ -460,11 +460,9 @@ export function marketCommentary(snapshot: MonthSnapshot, market: MarketId): str
   return parts.join(' ');
 }
 
-export const MARKET_LABELS: Record<MarketId, string> = {
-  jp: MARKETS.jp.shortName,
-  na: MARKETS.na.shortName,
-  eu: MARKETS.eu.shortName,
-};
+export const MARKET_LABELS = Object.fromEntries(
+  (Object.keys(MARKETS) as MarketId[]).map((market) => [market, MARKETS[market].shortName]),
+) as Record<MarketId, string>;
 
 export function storyDateLabel(monthIndex: number): string {
   return dateLabel(monthIndex);

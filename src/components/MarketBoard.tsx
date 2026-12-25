@@ -314,7 +314,7 @@ export function MarketBoard({ history, index, snapshot, market }: MarketBoardPro
       <div className="region-board">
         <div className="region-board__head">
           <span>REGIONAL WATCH</span>
-          <span>3 MARKETS</span>
+          <span>{MARKET_IDS.length} MARKETS</span>
         </div>
         <div className="region-grid">
           {regions.map((region) => (

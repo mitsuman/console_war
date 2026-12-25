@@ -23,6 +23,10 @@ import type {
 import { formatOku, formatUnits } from '../lib/format';
 import { findPlayer, platformName } from '../lib/management';
 import { getMarketConditions } from '../lib/market';
+import {
+  getEnterableWorldMarkets,
+  getWorldRouteRequirement,
+} from '../sim/world';
 import { MarketConditionsPanel } from './MarketConditionsPanel';
 import { ModalShell } from './ModalShell';
 
@@ -77,6 +81,16 @@ export function TradeModal({
   const hedgeActive = hedge && hedgeAvailable;
   const actionsFull = queued.length >= ACTIONS_PER_MONTH;
   const canQueue = (changedMarkets.length > 0 || hedgeActive) && !actionsFull;
+  const enterableMarkets = new Set(getEnterableWorldMarkets(player));
+  const activeMarkets = new Set(
+    foreignMarkets.filter((market) => player.distribution[market] > 0),
+  );
+  const openForeignMarkets = foreignMarkets.filter(
+    (market) => activeMarkets.has(market) || enterableMarkets.has(market),
+  );
+  const lockedForeignMarkets = foreignMarkets.filter(
+    (market) => !activeMarkets.has(market) && !enterableMarkets.has(market),
+  );
   const fxIndex = getFxCostIndex(snapshot.index + 1);
   const fxRates = getFxRateLabels(snapshot.index + 1);
   const homeMarket = MARKETS[player.home];
@@ -126,13 +140,13 @@ export function TradeModal({
     >
       <div className="mg-trade">
         <p className="mg-trade-hint">
-          本拠地（{homeMarket.name}）は国内販売のまま。以下は海外{foreignMarkets.length}市場の設定。ハードの現地化は現地代理店・現地子会社の開設費に含まれ、ソフトは新作企画時に市場ごとに選択する。
+          本拠地（{homeMarket.name}）は国内販売のまま。海外市場はネットワークの隣接経路に沿ってしか開拓できない。
+          下の一覧は、すでに販路があるか、次の一手で進出できる市場。未接続の市場は、先に手前の市場を開拓する必要がある。
+          ハードの現地化は現地代理店・現地子会社の開設費に含まれ、ソフトは新作企画時に市場ごとに選択する。
           需要倍率と費用率は、ハード/ソフトと本体の地域ロックによって変わる。
-          ロックなしは需要 +3% だが並行輸入流出 +4% が発生（対象モード）。
-          ロックありは需要 −1%、並行輸入流出なし。需要倍率は「ロックあり〜なし」で表示。
         </p>
 
-        {foreignMarkets.map((market) => {
+        {openForeignMarkets.map((market) => {
           const marketDef = MARKETS[market];
           const chosen = selected[market] ?? 'export';
           const chosenSpec = TRADE_MODE_SPECS[chosen];
@@ -200,6 +214,37 @@ export function TradeModal({
             </section>
           );
         })}
+
+        {lockedForeignMarkets.length > 0 ? (
+          <section className="mg-trade-locked" aria-label="未接続の海外市場">
+            <div className="mg-trade-locked__head">
+              <div>
+                <span className="mg-market__en">ROUTE NETWORK</span>
+                <h3>未接続の市場</h3>
+              </div>
+              <span>先に隣接する市場の販路が必要</span>
+            </div>
+            <div className="mg-trade-locked__list">
+              {lockedForeignMarkets.map((market) => {
+                const requirement = getWorldRouteRequirement(player, market);
+                const route = requirement.route
+                  .map((routeMarket) => MARKETS[routeMarket].name)
+                  .join(' → ');
+                return (
+                  <div className="mg-trade-locked__item" key={market}>
+                    <strong>{MARKETS[market].name}</strong>
+                    <span>{route}</span>
+                    <small>
+                      {requirement.requiredMarket
+                        ? `先に ${MARKETS[requirement.requiredMarket].name} の販路を開く`
+                        : '接続する市場の販路を開く'}
+                    </small>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        ) : null}
 
         <section className="mg-trade-fx">
           <div className="mg-trade-fx__head">

@@ -14,6 +14,7 @@ import type { MonthSnapshot } from '../sim/types';
 import { formatOku, formatUnits } from '../lib/format';
 import { findPlayer, platformName } from '../lib/management';
 import { getMarketConditions } from '../lib/market';
+import { getEnterableWorldMarkets, getWorldRouteRequirement } from '../sim/world';
 import { MarketConditionsPanel } from './MarketConditionsPanel';
 
 interface ManagementTradeProps {
@@ -37,6 +38,16 @@ export function ManagementTrade({ snapshot, playerId }: ManagementTradeProps) {
   if (!player) return <p className="empty-copy">自社のデータが見つからない。</p>;
 
   const foreignMarkets = getForeignMarkets(player.home);
+  const enterableMarkets = new Set(getEnterableWorldMarkets(player));
+  const activeMarkets = new Set(
+    foreignMarkets.filter((market) => player.distribution[market] > 0),
+  );
+  const openForeignMarkets = foreignMarkets.filter(
+    (market) => activeMarkets.has(market) || enterableMarkets.has(market),
+  );
+  const lockedForeignMarkets = foreignMarkets.filter(
+    (market) => !activeMarkets.has(market) && !enterableMarkets.has(market),
+  );
   const totalMarketRevenue = MARKET_IDS.reduce(
     (sum, market) => sum + player.month.marketRevenue[market],
     0,
@@ -108,7 +119,7 @@ export function ManagementTrade({ snapshot, playerId }: ManagementTradeProps) {
               </span>
             </div>
             <div className="trade-market-list">
-              {foreignMarkets.map((market) => {
+              {openForeignMarkets.map((market) => {
                 const mode = player.tradeModes[market];
                 const spec = TRADE_MODE_SPECS[mode];
                 const demandLocked = getTradeDemandFactor(mode, true);
@@ -170,9 +181,38 @@ export function ManagementTrade({ snapshot, playerId }: ManagementTradeProps) {
                 );
               })}
             </div>
+            {lockedForeignMarkets.length > 0 ? (
+              <div className="trade-locked">
+                <div className="trade-locked__head">
+                  <span>ROUTE NETWORK</span>
+                  <strong>未接続の市場</strong>
+                </div>
+                <div className="trade-locked__list">
+                  {lockedForeignMarkets.map((market) => {
+                    const requirement = getWorldRouteRequirement(player, market);
+                    return (
+                      <div className="trade-locked__item" key={market}>
+                        <strong>{MARKETS[market].name}</strong>
+                        <span>
+                          {requirement.route
+                            .map((routeMarket) => MARKETS[routeMarket].name)
+                            .join(' → ')}
+                        </span>
+                        <small>
+                          {requirement.requiredMarket
+                            ? `先に ${MARKETS[requirement.requiredMarket].name} の販路を開く`
+                            : '接続する市場の販路を開く'}
+                        </small>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : null}
             <p className="trade-panel__footnote">
               販路の切替費用と為替ヘッジ料は、契約した月の販路費用に一括計上する。そのため切替月は
               費用率が大きく振れる。月次の固定費は上の開設・月次固定の欄を参照。
+              海外市場はネットワークの隣接経路に沿って開拓する。未接続の市場は、手前の市場を先に開拓する必要がある。
             </p>
           </section>
 

@@ -8,6 +8,7 @@ import {
   GENRE_IDS,
   GAMING_HOUSEHOLDS_BY_MARKET,
   GAMING_HOUSEHOLD_CONSOLE_LIMIT,
+  MARKET_HUE_OFFSETS,
   HARDWARE_CYCLE_BY_YEAR,
   INITIAL_CONSOLE_PROJECTS,
   MEDIA_AVAILABLE_FROM,
@@ -35,6 +36,10 @@ import {
   type CompanySeedData,
 } from './data';
 import { Rng } from './rng';
+import {
+  getEnterableWorldMarkets,
+  getWorldRouteRequirement,
+} from './world';
 import {
   FX_HEDGE_COST,
   FX_HEDGE_MONTHS,
@@ -202,8 +207,30 @@ export function startupChanceForIndustryMargin(margin: number): number {
   }
   return MONTHLY_STARTUP_CHANCE_PER_MARKET * clamp(1 + margin * 3, 1, 2.2);
 }
+
+/** 小さい市場では起業頻度も低くし、日本・北米・西欧州に企業が集まる初期構造を保つ。 */
+export function startupChanceForMarket(market: MarketId, margin: number): number {
+  const marketScale = clamp(
+    MARKETS[market].baseHardwareBuyers / MARKETS.jp.baseHardwareBuyers,
+    0.15,
+    1,
+  );
+  return startupChanceForIndustryMargin(margin) * marketScale;
+}
 /** 各市場で複数社が競えるよう、需要と初期普及台数を調整する市場別係数。 */
-const MARKET_DEMAND_MULTIPLIER: Record<MarketId, number> = { jp: 1.5, na: 1.0, eu: 1.2 };
+const MARKET_DEMAND_MULTIPLIER: Record<MarketId, number> = {
+  jp: 1.5,
+  na: 1.0,
+  eu: 1.2,
+  east_eu: 1.2,
+  china: 1.3,
+  east_asia: 1.25,
+  india: 1.15,
+  russia: 1.18,
+  middle_east: 1.12,
+  africa: 1.08,
+  south_america: 1.2,
+};
 /** 開発当初は誰も海外展開しない。COMの海外進出はこの年から徐々に始まる。 */
 export const AI_OVERSEAS_EXPANSION_START_YEAR = 1988;
 /** 新規IPが発売時にブレイクする確率。 */
@@ -314,11 +341,16 @@ function roundConsolePrice(value: number, minimum = MIN_NEW_CONSOLE_PRICE): numb
 }
 
 function zeroMarketRecord(): Record<MarketId, number> {
-  return { jp: 0, na: 0, eu: 0 };
+  return Object.fromEntries(MARKET_IDS.map((market) => [market, 0])) as Record<
+    MarketId,
+    number
+  >;
 }
 
 function foreignTradeDefaults(home: MarketId): Record<MarketId, TradeMode> {
-  const modes: Record<MarketId, TradeMode> = { jp: 'closed', na: 'closed', eu: 'closed' };
+  const modes = Object.fromEntries(
+    MARKET_IDS.map((market) => [market, 'closed' as TradeMode]),
+  ) as Record<MarketId, TradeMode>;
   modes[home] = 'domestic';
   return modes;
 }
@@ -500,7 +532,7 @@ function makeCompany(seed: CompanySeedData): CompanyState {
     totalProfit: 0,
     consoleIds: [],
     month: emptyCompanyMonth(),
-    distribution: localDistribution(seed.home, seed.distribution[seed.home]),
+    distribution: localDistribution(seed.home, seed.distribution[seed.home] ?? 60),
     tradeModes: foreignTradeDefaults(seed.home),
     fxHedgeMonths: 0,
     genreAffinity: { ...seed.genreAffinity },
@@ -513,7 +545,11 @@ function makeLegacyConsole(
 ): ConsoleState {
   const owner = seed.ownerId;
   const installedBase = zeroMarketRecord();
-  installedBase[home] = Math.round(seed.installedBase[home] * MARKET_DEMAND_MULTIPLIER[home]);
+  for (const market of MARKET_IDS) {
+    installedBase[market] = Math.round(
+      (seed.installedBase[market] ?? 0) * MARKET_DEMAND_MULTIPLIER[market],
+    );
+  }
   const design: ConsoleDesign = {
     cpu: 'legacy16',
     video: 'sprite',
@@ -539,7 +575,7 @@ function makeLegacyConsole(
     royaltyRate: 0.12,
     installedBase,
     monthSales: zeroMarketRecord(),
-    lifetimeUnits: installedBase[home],
+    lifetimeUnits: MARKET_IDS.reduce((sum, market) => sum + installedBase[market], 0),
     legacyLibrary: seed.legacyLibrary,
     color: seed.color,
     launchMarketing: 0,
@@ -607,7 +643,7 @@ function createMemory(): SimMemory {
     nextIpId: 1,
     nextPlatformContractId: 1,
     nextPlatformOfferId: 1,
-    startupCounts: { jp: 0, na: 0, eu: 0 },
+    startupCounts: zeroMarketRecord(),
     industryProfitMargin: 0,
     lastHardwareShare: {},
   };
@@ -2437,6 +2473,25 @@ function addReleaseEvent(
     contributors: [owner.id],
     tone: 'positive',
   });
+
+  // 新作の陰になっても、移植版の発売は別報として残す。
+  const port = releases
+    .filter((candidate) => candidate.isPort && candidate.id !== game.id)
+    .sort((a, b) => b.quality - a.quality)[0];
+  if (port) {
+    const portOwner = findCompany(state, port.ownerId);
+    if (portOwner) {
+      pushEvent(state, events, {
+        kind: 'port_release',
+        importance: 2,
+        headline: `移植「${port.title}」、${platformName(state, port.platformId)}で発売`,
+        deck: `${portOwner.shortName}の${GENRES[port.genre].name}。レビューは${port.quality}点。`,
+        companyId: portOwner.id,
+        contributors: [portOwner.id],
+        tone: 'positive',
+      });
+    }
+  }
 }
 
 function maybeStartRegularGameProject(
@@ -2712,7 +2767,7 @@ function createStartupCompany(
     name,
     shortName: name,
     nameEn: name.toUpperCase(),
-    color: `hsl(${(serial * 47 + (market === 'jp' ? 31 : market === 'na' ? 151 : 271)) % 360} 38% 46%)`,
+    color: `hsl(${(serial * 47 + MARKET_HUE_OFFSETS[market]) % 360} 38% 46%)`,
     home: market,
     kind: 'software',
     cash: Math.round((17 + rng.next() * 17) * 10) / 10,
@@ -2743,8 +2798,8 @@ function maybeAddNewEntrants(
 ): void {
   // 1986年1月の初期状態は、各市場10社のソフト会社と2〜3社のハードメーカーで固定する。
   if (monthIndex === 0) return;
-  const chance = startupChanceForIndustryMargin(memory.industryProfitMargin);
   for (const market of MARKET_IDS) {
+    const chance = startupChanceForMarket(market, memory.industryProfitMargin);
     if (!rng.chance(chance)) continue;
     const company = createStartupCompany(state, memory, market, rng);
     state.companies.push(company);
@@ -2776,9 +2831,7 @@ function maybeExpandAiCompanies(
   for (const company of state.companies) {
     if (company.status !== 'active' || humanIds.has(company.id)) continue;
     if (company.cash < 20 || company.brand < 20) continue;
-    const foreignMarkets = getForeignMarkets(company.home).filter(
-      (market) => company.distribution[market] <= 0,
-    );
+    const foreignMarkets = getEnterableWorldMarkets(company);
     if (foreignMarkets.length === 0) continue;
     const chance = clamp(
       0.25 + company.brand / 1500 + Math.max(0, company.cash - 40) / 5000,
@@ -6234,6 +6287,23 @@ function applyPlayerCommands(
             break;
           }
           if (player.tradeModes[market] !== mode) changes.push({ market, mode });
+        }
+        if (!invalidReason && changes.length > 0) {
+          const enterable = new Set(getEnterableWorldMarkets(player));
+          for (const change of changes) {
+            const currentlyActive = player.distribution[change.market] > 0;
+            if (change.mode === 'closed' || currentlyActive) continue;
+            if (enterable.has(change.market)) continue;
+            const requirement = getWorldRouteRequirement(player, change.market);
+            const routeText = requirement.route
+              .map((market) => MARKETS[market].name)
+              .join('→');
+            const requiredName = requirement.requiredMarket
+              ? `「${MARKETS[requirement.requiredMarket].name}」`
+              : '接続する市場';
+            invalidReason = `「${MARKETS[change.market].name}」へ進出するには、先に${requiredName}の販路を開く必要がある（${routeText}）。`;
+            break;
+          }
         }
         if (invalidReason) {
           results.push({ type: 'set-trade-policy', ok: false, message: invalidReason });

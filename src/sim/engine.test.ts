@@ -19,6 +19,24 @@ import type { CompanyState, ConsoleDesign, MonthSnapshot } from './types';
 import { GAMING_HOUSEHOLD_CONSOLE_LIMIT, MARKET_IDS } from './data';
 import { END_YEAR, SIMULATION_MONTHS, START_YEAR } from './time';
 
+function stableDigest(text: string): string {
+  let first = 2166136261;
+  let second = 2246822519;
+  for (let index = 0; index < text.length; index += 1) {
+    const code = text.charCodeAt(index);
+    first = Math.imul(first ^ code, 16777619) >>> 0;
+    second = Math.imul(second ^ (code + index), 3266489917) >>> 0;
+  }
+  return `${text.length}:${first.toString(16)}:${second.toString(16)}`;
+}
+
+function historyFingerprint(history: ReturnType<typeof runSimulation>): string {
+  return [
+    `${history.seed}:${history.months}:${history.startYear}:${history.startMonth}`,
+    ...history.snapshots.map((snapshot) => stableDigest(JSON.stringify(snapshot))),
+  ].join('|');
+}
+
 describe('industry simulation', () => {
   it('is deterministic for a given seed', () => {
     const first = runSimulation(37);
@@ -26,7 +44,7 @@ describe('industry simulation', () => {
     expect(first.snapshots).toHaveLength(SIMULATION_MONTHS);
     expect(first.snapshots[0].year).toBe(START_YEAR);
     expect(first.snapshots[first.snapshots.length - 1].year).toBe(END_YEAR);
-    expect(JSON.stringify(first)).toBe(JSON.stringify(second));
+    expect(historyFingerprint(first)).toBe(historyFingerprint(second));
   });
 
   it('starts with per-market industries, local-only operations, startups and rare new-IP hits', () => {
@@ -38,14 +56,42 @@ describe('industry simulation', () => {
     const entries = history.snapshots.flatMap((s) => s.events).filter((e) => e.kind === 'company_entry');
     const allEvents = history.snapshots.flatMap((s) => s.events);
 
-    // 3 markets: 10 software companies and 2-3 hardware makers each.
+    // 11 markets. 日本・北米・西欧州に会社が集まり、その他の地域は小規模なソフト会社から始まる。
+    const initialSoftwareByMarket = {
+      jp: 10,
+      na: 10,
+      eu: 10,
+      east_eu: 3,
+      china: 4,
+      east_asia: 3,
+      india: 2,
+      russia: 2,
+      middle_east: 1,
+      africa: 1,
+      south_america: 3,
+    } as const;
+    const initialHardwareByMarket = {
+      jp: 3,
+      na: 3,
+      eu: 2,
+      east_eu: 0,
+      china: 0,
+      east_asia: 0,
+      india: 0,
+      russia: 0,
+      middle_east: 0,
+      africa: 0,
+      south_america: 0,
+    } as const;
     for (const market of MARKET_IDS) {
-      expect(first.companies.filter((c) => c.home === market && c.kind === 'software')).toHaveLength(10);
-      const hardware = first.companies.filter((c) => c.home === market && c.kind === 'hardware').length;
-      expect(hardware).toBeGreaterThanOrEqual(2);
-      expect(hardware).toBeLessThanOrEqual(3);
+      expect(first.companies.filter((c) => c.home === market && c.kind === 'software')).toHaveLength(
+        initialSoftwareByMarket[market],
+      );
+      expect(first.companies.filter((c) => c.home === market && c.kind === 'hardware')).toHaveLength(
+        initialHardwareByMarket[market],
+      );
     }
-    expect(first.companies).toHaveLength(38);
+    expect(first.companies).toHaveLength(57);
     expect(first.consoles).toHaveLength(8);
     for (const company of first.companies.filter((candidate) => candidate.kind === 'hardware')) {
       expect(company.hardwareDevelopmentLines).toHaveLength(1);
@@ -60,13 +106,16 @@ describe('industry simulation', () => {
         expect(company.distribution[market]).toBe(0);
       }
     }
-    for (const console of first.consoles) {
-      const owner = first.companies.find((company) => company.id === console.ownerId)!;
-      for (const market of MARKET_IDS) {
-        if (market === owner.home) continue;
-        expect(console.installedBase[market]).toBe(0);
-      }
-    }
+    // 販路は未開拓でも、旧世代機の並行輸入・既存普及は各地に残っている。
+    expect(
+      first.consoles.some((console) =>
+        MARKET_IDS.some(
+          (market) =>
+            market !== first.companies.find((company) => company.id === console.ownerId)?.home &&
+            console.installedBase[market] > 0,
+        ),
+      ),
+    ).toBe(true);
     for (const game of first.games) {
       if (!game.isLegacy) continue;
       const owner = first.companies.find((company) => company.id === game.ownerId)!;
@@ -76,11 +125,11 @@ describe('industry simulation', () => {
       }
     }
 
-    // Fixed scheduled entrants are gone: every entry is a monthly startup in one of the three markets.
+    // Fixed scheduled entrants are gone: every entry is a monthly startup in one of the world markets.
     expect(MONTHLY_STARTUP_CHANCE_PER_MARKET).toBe(0.1);
     expect(entries.length).toBeGreaterThan(20);
     for (const entry of entries) {
-      expect(entry.companyId).toMatch(/^startup-(jp|na|eu)-/);
+      expect(entry.companyId).toMatch(/^startup-(jp|na|eu|east_eu|china|east_asia|india|russia|middle_east|africa|south_america)-/);
       expect(entry.monthIndex).toBeGreaterThan(0);
     }
     for (const market of MARKET_IDS) {

@@ -41,7 +41,33 @@ function yearlySeries(anchors: Array<[year: number, value: number]>): number[] {
   return series;
 }
 
-export const MARKET_IDS: MarketId[] = ['jp', 'na', 'eu'];
+export const MARKET_IDS: MarketId[] = [
+  'jp',
+  'na',
+  'eu',
+  'east_eu',
+  'china',
+  'east_asia',
+  'india',
+  'russia',
+  'middle_east',
+  'africa',
+  'south_america',
+];
+
+export const MARKET_HUE_OFFSETS: Record<MarketId, number> = {
+  jp: 19,
+  na: 139,
+  eu: 259,
+  east_eu: 319,
+  china: 79,
+  east_asia: 199,
+  india: 229,
+  russia: 289,
+  middle_east: 349,
+  africa: 109,
+  south_america: 169,
+};
 
 export const GENRE_IDS: GenreId[] = [
   'rpg',
@@ -109,9 +135,9 @@ export const MARKETS: Record<MarketId, MarketDef> = {
   },
   eu: {
     id: 'eu',
-    name: '欧州',
-    shortName: '欧州',
-    nameEn: 'EUROPE',
+    name: '西欧州',
+    shortName: '西欧州',
+    nameEn: 'WESTERN EUROPE',
     baseHardwareBuyers: 270_000,
     softwareAttach: 0.036,
     seasonalityHardware: [1.35, 0.75, 0.9, 0.84, 0.84, 0.82, 0.9, 0.88, 0.82, 0.96, 1.5, 1.74],
@@ -132,6 +158,214 @@ export const MARKETS: Record<MarketId, MarketDef> = {
     tariffHardware: 0.07,
     tariffSoftware: 0.05,
     profile: '言語と流通が分断された市場。サッカーとファミリー向けが強く、代理店網とローカライズが鍵。',
+  },
+  east_eu: {
+    id: 'east_eu',
+    name: '東欧州',
+    shortName: '東欧州',
+    nameEn: 'EASTERN EUROPE',
+    baseHardwareBuyers: 70_000,
+    softwareAttach: 0.034,
+    seasonalityHardware: [1.32, 0.76, 0.9, 0.86, 0.86, 0.84, 0.9, 0.9, 0.84, 0.98, 1.48, 1.68],
+    seasonalitySoftware: [1.3, 0.76, 0.92, 0.86, 0.86, 0.86, 0.92, 0.9, 0.84, 0.98, 1.44, 1.7],
+    genrePreference: {
+      rpg: 1.12,
+      action: 1.08,
+      sports: 1.15,
+      sim: 1.1,
+      family: 1.04,
+      puzzle: 1.0,
+      shooter: 1.02,
+      adventure: 0.95,
+    },
+    threeDModifier: -0.02,
+    localizationCost: 1.28,
+    priceSensitivity: 1.18,
+    tariffHardware: 0.09,
+    tariffSoftware: 0.06,
+    profile: '西欧州の東に広がる新興市場。RPGとPC文化の影響が強く、価格感度は高い。',
+  },
+  china: {
+    id: 'china',
+    name: '中国',
+    shortName: '中国',
+    nameEn: 'CHINA',
+    baseHardwareBuyers: 55_000,
+    softwareAttach: 0.032,
+    seasonalityHardware: [1.5, 0.66, 0.94, 0.86, 0.82, 0.78, 0.9, 1.02, 0.82, 0.86, 1.3, 1.62],
+    seasonalitySoftware: [1.44, 0.68, 0.96, 0.86, 0.84, 0.8, 0.92, 1.0, 0.84, 0.88, 1.3, 1.56],
+    genrePreference: {
+      rpg: 1.2,
+      action: 1.12,
+      sports: 0.85,
+      sim: 1.0,
+      family: 1.02,
+      puzzle: 1.05,
+      shooter: 0.85,
+      adventure: 1.0,
+    },
+    threeDModifier: -0.08,
+    localizationCost: 1.45,
+    priceSensitivity: 1.4,
+    tariffHardware: 0.16,
+    tariffSoftware: 0.11,
+    profile: '急成長を始めた巨大市場。RPGとオンライン文化が芽生え、輸入ゲーム機への関心が高い。',
+  },
+  east_asia: {
+    id: 'east_asia',
+    name: '東アジア',
+    shortName: '東アジア',
+    nameEn: 'EAST ASIA',
+    baseHardwareBuyers: 60_000,
+    softwareAttach: 0.038,
+    seasonalityHardware: [1.45, 0.7, 0.95, 0.86, 0.82, 0.78, 0.9, 1.0, 0.82, 0.86, 1.32, 1.62],
+    seasonalitySoftware: [1.4, 0.72, 0.96, 0.86, 0.84, 0.8, 0.92, 0.98, 0.84, 0.88, 1.3, 1.58],
+    genrePreference: {
+      rpg: 1.15,
+      action: 1.12,
+      sports: 0.95,
+      sim: 1.0,
+      family: 1.05,
+      puzzle: 1.08,
+      shooter: 0.95,
+      adventure: 1.0,
+    },
+    threeDModifier: -0.04,
+    localizationCost: 1.16,
+    priceSensitivity: 1.1,
+    tariffHardware: 0.07,
+    tariffSoftware: 0.05,
+    profile: '日本に近い島嶼・半島の市場。RPGとアクションが強く、街のゲーム店が発達している。',
+  },
+  india: {
+    id: 'india',
+    name: 'インド',
+    shortName: 'インド',
+    nameEn: 'INDIA',
+    baseHardwareBuyers: 30_000,
+    softwareAttach: 0.03,
+    seasonalityHardware: [1.25, 0.8, 0.95, 0.88, 0.86, 0.84, 0.9, 0.92, 0.86, 1.0, 1.4, 1.55],
+    seasonalitySoftware: [1.2, 0.82, 0.96, 0.88, 0.88, 0.86, 0.92, 0.94, 0.88, 1.0, 1.36, 1.5],
+    genrePreference: {
+      rpg: 0.92,
+      action: 1.08,
+      sports: 1.35,
+      sim: 1.0,
+      family: 1.12,
+      puzzle: 1.05,
+      shooter: 0.82,
+      adventure: 0.88,
+    },
+    threeDModifier: -0.09,
+    localizationCost: 1.38,
+    priceSensitivity: 1.4,
+    tariffHardware: 0.14,
+    tariffSoftware: 0.1,
+    profile: '人口増加と都市化が進む南アジア市場。クリケットなどスポーツ人気が強く、低価格帯が鍵。',
+  },
+  russia: {
+    id: 'russia',
+    name: 'ロシア',
+    shortName: 'ロシア',
+    nameEn: 'RUSSIA',
+    baseHardwareBuyers: 45_000,
+    softwareAttach: 0.035,
+    seasonalityHardware: [1.35, 0.78, 0.9, 0.86, 0.86, 0.84, 0.9, 0.9, 0.84, 0.98, 1.45, 1.68],
+    seasonalitySoftware: [1.3, 0.8, 0.92, 0.86, 0.86, 0.86, 0.92, 0.9, 0.86, 0.98, 1.4, 1.64],
+    genrePreference: {
+      rpg: 0.95,
+      action: 1.12,
+      sports: 1.12,
+      sim: 1.08,
+      family: 1.0,
+      puzzle: 1.0,
+      shooter: 1.05,
+      adventure: 0.92,
+    },
+    threeDModifier: -0.05,
+    localizationCost: 1.32,
+    priceSensitivity: 1.2,
+    tariffHardware: 0.11,
+    tariffSoftware: 0.08,
+    profile: '東西に広がる巨大な市場。PCゲームの層が厚く、輸入ハードへの需要は都市部に集中する。',
+  },
+  middle_east: {
+    id: 'middle_east',
+    name: '中東',
+    shortName: '中東',
+    nameEn: 'MIDDLE EAST',
+    baseHardwareBuyers: 35_000,
+    softwareAttach: 0.032,
+    seasonalityHardware: [1.3, 0.78, 0.92, 0.88, 0.88, 0.86, 0.92, 0.92, 0.88, 1.0, 1.42, 1.6],
+    seasonalitySoftware: [1.26, 0.8, 0.94, 0.88, 0.9, 0.88, 0.94, 0.92, 0.88, 1.0, 1.38, 1.54],
+    genrePreference: {
+      rpg: 0.9,
+      action: 1.05,
+      sports: 1.2,
+      sim: 1.0,
+      family: 1.12,
+      puzzle: 1.0,
+      shooter: 0.95,
+      adventure: 0.9,
+    },
+    threeDModifier: -0.06,
+    localizationCost: 1.4,
+    priceSensitivity: 1.25,
+    tariffHardware: 0.1,
+    tariffSoftware: 0.07,
+    profile: '東西の交易路が交わる市場。ファミリー向けとスポーツが強く、輸入品の価格が需要を左右する。',
+  },
+  africa: {
+    id: 'africa',
+    name: 'アフリカ',
+    shortName: 'アフリカ',
+    nameEn: 'AFRICA',
+    baseHardwareBuyers: 25_000,
+    softwareAttach: 0.03,
+    seasonalityHardware: [1.25, 0.8, 0.92, 0.88, 0.88, 0.86, 0.92, 0.92, 0.88, 1.0, 1.38, 1.52],
+    seasonalitySoftware: [1.22, 0.82, 0.94, 0.9, 0.9, 0.88, 0.94, 0.94, 0.9, 1.02, 1.34, 1.48],
+    genrePreference: {
+      rpg: 0.86,
+      action: 1.04,
+      sports: 1.32,
+      sim: 1.02,
+      family: 1.14,
+      puzzle: 1.02,
+      shooter: 0.9,
+      adventure: 0.88,
+    },
+    threeDModifier: -0.08,
+    localizationCost: 1.5,
+    priceSensitivity: 1.3,
+    tariffHardware: 0.12,
+    tariffSoftware: 0.09,
+    profile: '広大な大陸に都市市場が点在する。スポーツと家族向けが強く、物流と価格が普及の鍵を握る。',
+  },
+  south_america: {
+    id: 'south_america',
+    name: '南米',
+    shortName: '南米',
+    nameEn: 'SOUTH AMERICA',
+    baseHardwareBuyers: 60_000,
+    softwareAttach: 0.035,
+    seasonalityHardware: [1.3, 0.78, 0.9, 0.86, 0.86, 0.84, 0.9, 0.94, 0.88, 1.02, 1.48, 1.7],
+    seasonalitySoftware: [1.26, 0.8, 0.92, 0.86, 0.86, 0.86, 0.92, 0.94, 0.88, 1.04, 1.44, 1.7],
+    genrePreference: {
+      rpg: 0.9,
+      action: 1.1,
+      sports: 1.4,
+      sim: 1.0,
+      family: 1.1,
+      puzzle: 0.95,
+      shooter: 0.92,
+      adventure: 0.9,
+    },
+    threeDModifier: -0.02,
+    localizationCost: 1.26,
+    priceSensitivity: 1.28,
+    tariffHardware: 0.09,
+    tariffSoftware: 0.06,
+    profile: 'サッカーと音楽、輸入文化が息づく市場。北米からの影響が強く、家庭用機の需要が伸びる。',
   },
 };
 
@@ -209,6 +443,14 @@ export const GAMING_HOUSEHOLDS_BY_MARKET: Record<MarketId, number[]> = {
   jp: yearlySeries([[1986, 10_000_000], [2010, 15_000_000]]),
   na: yearlySeries([[1986, 12_000_000], [2010, 18_000_000]]),
   eu: yearlySeries([[1986, 8_000_000], [2010, 12_000_000]]),
+  east_eu: yearlySeries([[1986, 1_800_000], [2010, 2_800_000]]),
+  china: yearlySeries([[1986, 2_500_000], [2010, 4_500_000]]),
+  east_asia: yearlySeries([[1986, 2_000_000], [2010, 3_300_000]]),
+  india: yearlySeries([[1986, 1_200_000], [2010, 3_000_000]]),
+  russia: yearlySeries([[1986, 1_400_000], [2010, 2_200_000]]),
+  middle_east: yearlySeries([[1986, 900_000], [2010, 1_800_000]]),
+  africa: yearlySeries([[1986, 700_000], [2010, 1_800_000]]),
+  south_america: yearlySeries([[1986, 1_500_000], [2010, 2_800_000]]),
 };
 
 /** 1世帯が保有できるゲーム機の上限。 */
@@ -750,7 +992,7 @@ export interface CompanySeedData {
   morale: number;
   risk: number;
   hardwareAmbition: number;
-  distribution: Record<MarketId, number>;
+  distribution: Partial<Record<MarketId, number>>;
   genreAffinity: Record<GenreId, number>;
   devSlots: number;
   hasMillionSeller: boolean;
@@ -765,7 +1007,7 @@ export interface LegacyConsoleSeed {
   launchIndex: number;
   price: number;
   bom: number;
-  installedBase: Record<MarketId, number>;
+  installedBase: Partial<Record<MarketId, number>>;
   legacyLibrary: number;
   color: string;
 }
@@ -779,7 +1021,13 @@ const BASE_LEGACY_CONSOLES: LegacyConsoleSeed[] = [
     launchIndex: -49,
     price: 14_800,
     bom: 9_900,
-    installedBase: { jp: 2_800_000, na: 0, eu: 0 },
+    installedBase: {
+      jp: 2_800_000,
+      east_asia: 350_000,
+      china: 180_000,
+      india: 50_000,
+      middle_east: 30_000,
+    },
     legacyLibrary: 4.2,
     color: '#e0b35a',
   },
@@ -790,7 +1038,13 @@ const BASE_LEGACY_CONSOLES: LegacyConsoleSeed[] = [
     launchIndex: -37,
     price: 14_800,
     bom: 9_900,
-    installedBase: { jp: 0, na: 4_200_000, eu: 0 },
+    installedBase: {
+      na: 4_200_000,
+      south_america: 320_000,
+      east_asia: 100_000,
+      china: 60_000,
+      india: 40_000,
+    },
     legacyLibrary: 4.0,
     color: '#6fb0c9',
   },
@@ -807,7 +1061,7 @@ export interface LegacyGameSeed {
   price: number;
   marketingBudget: number;
   lifetimeUnits: number;
-  marketMix: Record<MarketId, number>;
+  marketMix: Partial<Record<MarketId, number>>;
   isMillionSeller: boolean;
 }
 
@@ -1370,6 +1624,46 @@ export const STARTUP_NAME_PREFIXES: Record<MarketId, string[]> = {
     'Hanse', 'Istria', 'Jura', 'Kronos', 'Latium', 'Mistral', 'Normandy', 'Orpheus', 'Prague',
     'Quasar', 'Riviera', 'Savoie', 'Tyrol', 'Umbria', 'Valencia',
   ],
+  east_eu: [
+    'Baltic', 'Vistula', 'Carpathian', 'Danube', 'Silesian', 'Moravian', 'Adriatic', 'Slavic',
+    'Pannonia', 'Krakow', 'Bohemian', 'Balkan', 'Cossack', 'Warsaw', 'Prague', 'Budapest',
+    'Bucharest', 'Sofia', 'Tallinn', 'Zagreb', 'Belgrade', 'Riga', 'Vilnius', 'Oder', 'Tatra',
+  ],
+  china: [
+    'Jade', 'Dragon', 'Yangtze', 'YellowRiver', 'Panda', 'Lotus', 'Silk', 'GreatWall', 'Bamboo',
+    'Phoenix', 'Shanghai', 'Beijing', 'Sichuan', 'Canton', 'Ming', 'Qin', 'Terracotta', 'Kunlun',
+    'Pearl', 'Tianjin',
+  ],
+  east_asia: [
+    'Orchid', 'HanRiver', 'Seoul', 'Taipei', 'Formosa', 'Korea', 'Hangang', 'Busan', 'Incheon',
+    'Mekong', 'Saigon', 'Hanoi', 'Bangkok', 'Malay', 'Penang', 'Java', 'Bali', 'Manila', 'Cebu',
+    'Luzon',
+  ],
+  india: [
+    'Ganges', 'Banyan', 'Delhi', 'Mumbai', 'Chennai', 'Bengal', 'Punjab', 'Deccan', 'Himalaya',
+    'Lotus', 'Peacock', 'Taj', 'Calcutta', 'Bangalore', 'Goa', 'Kerala', 'Rajasthan', 'Indus',
+    'Vedas', 'Monsoon',
+  ],
+  russia: [
+    'Volga', 'Ural', 'Siberia', 'Neva', 'Baikal', 'Don', 'Amur', 'Kazan', 'Moscow', 'Leningrad',
+    'Novgorod', 'Sakhalin', 'Kamchatka', 'Caucasus', 'Steppe', 'Aurora', 'Kremlin', 'Taiga', 'Ob',
+    'Dnieper',
+  ],
+  middle_east: [
+    'Cedar', 'Levant', 'Oasis', 'Sahara', 'Nile', 'Tigris', 'Euphrates', 'Anatolia', 'Persia',
+    'Arabia', 'Sinai', 'Jordan', 'Phoenix', 'Cairo', 'Beirut', 'Damascus', 'Baghdad', 'Mecca',
+    'Dubai', 'Tehran',
+  ],
+  africa: [
+    'Savanna', 'Atlas', 'Kilimanjaro', 'Serengeti', 'Zambezi', 'Congo', 'Nile', 'Kalahari',
+    'Sahara', 'Sahel', 'Accra', 'Lagos', 'Nairobi', 'Cape', 'Zulu', 'Mandela', 'Baobab', 'Acacia',
+    'Mombasa', 'Ethiopia',
+  ],
+  south_america: [
+    'Andes', 'Pampa', 'Rio', 'Amazon', 'Patagonia', 'Carnival', 'Samba', 'Tango', 'Cusco', 'Inca',
+    'Maya', 'Aztec', 'Bahia', 'Iguazu', 'Gaucho', 'Llanos', 'Cordillera', 'Sierra', 'Tierra',
+    'Maracaibo',
+  ],
 };
 
 export const STARTUP_NAME_SUFFIXES: Record<MarketId, string[]> = {
@@ -1382,6 +1676,14 @@ export const STARTUP_NAME_SUFFIXES: Record<MarketId, string[]> = {
     'Pictures',
   ],
   eu: ['Games', 'Soft', 'Studios', 'Interactive', 'Digital', 'Media', 'Works', 'Arts'],
+  east_eu: ['Games', 'Soft', 'Studios', 'Interactive', 'Digital', 'Works', 'Arts', 'Media'],
+  china: ['Games', 'Soft', 'Studios', 'Interactive', 'Digital', 'Media', 'Works', 'Arts'],
+  east_asia: ['Games', 'Soft', 'Studios', 'Interactive', 'Digital', 'Media', 'Works', 'Arts'],
+  india: ['Games', 'Soft', 'Studios', 'Interactive', 'Digital', 'Media', 'Works', 'Arts'],
+  russia: ['Games', 'Soft', 'Studios', 'Interactive', 'Digital', 'Media', 'Works', 'Arts'],
+  middle_east: ['Games', 'Soft', 'Studios', 'Interactive', 'Digital', 'Media', 'Works', 'Arts'],
+  africa: ['Games', 'Soft', 'Studios', 'Interactive', 'Digital', 'Media', 'Works', 'Arts'],
+  south_america: ['Games', 'Soft', 'Studios', 'Interactive', 'Digital', 'Media', 'Works', 'Arts'],
 };
 
 function allGenresAffinity(overrides: Partial<Record<GenreId, number>> = {}): Record<GenreId, number> {
@@ -1553,7 +1855,7 @@ const EXTRA_LEGACY_CONSOLES: LegacyConsoleSeed[] = [
     launchIndex: -29,
     price: 13_800,
     bom: 9_000,
-    installedBase: { jp: 1_650_000, na: 0, eu: 0 },
+    installedBase: { jp: 1_650_000, east_asia: 150_000, china: 60_000 },
     legacyLibrary: 3.2,
     color: '#e07c3f',
   },
@@ -1564,7 +1866,7 @@ const EXTRA_LEGACY_CONSOLES: LegacyConsoleSeed[] = [
     launchIndex: -23,
     price: 12_800,
     bom: 8_500,
-    installedBase: { jp: 1_150_000, na: 0, eu: 0 },
+    installedBase: { jp: 1_150_000, east_asia: 100_000, china: 40_000 },
     legacyLibrary: 2.6,
     color: '#8f6f4e',
   },
@@ -1575,7 +1877,7 @@ const EXTRA_LEGACY_CONSOLES: LegacyConsoleSeed[] = [
     launchIndex: -27,
     price: 14_800,
     bom: 9_900,
-    installedBase: { jp: 0, na: 2_250_000, eu: 0 },
+    installedBase: { na: 2_250_000, south_america: 150_000, east_asia: 80_000 },
     legacyLibrary: 3.3,
     color: '#4b7b8f',
   },
@@ -1586,7 +1888,7 @@ const EXTRA_LEGACY_CONSOLES: LegacyConsoleSeed[] = [
     launchIndex: -21,
     price: 12_800,
     bom: 8_600,
-    installedBase: { jp: 0, na: 1_500_000, eu: 0 },
+    installedBase: { na: 1_500_000, south_america: 100_000, china: 30_000 },
     legacyLibrary: 2.7,
     color: '#5d9b8a',
   },
@@ -1597,7 +1899,14 @@ const EXTRA_LEGACY_CONSOLES: LegacyConsoleSeed[] = [
     launchIndex: -26,
     price: 14_800,
     bom: 9_900,
-    installedBase: { jp: 0, na: 0, eu: 2_300_000 },
+    installedBase: {
+      eu: 2_300_000,
+      east_eu: 300_000,
+      russia: 200_000,
+      middle_east: 120_000,
+      africa: 100_000,
+      india: 50_000,
+    },
     legacyLibrary: 3.2,
     color: '#a37bbf',
   },
@@ -1608,7 +1917,14 @@ const EXTRA_LEGACY_CONSOLES: LegacyConsoleSeed[] = [
     launchIndex: -20,
     price: 12_800,
     bom: 8_600,
-    installedBase: { jp: 0, na: 0, eu: 1_450_000 },
+    installedBase: {
+      eu: 1_450_000,
+      east_eu: 150_000,
+      russia: 80_000,
+      middle_east: 60_000,
+      africa: 60_000,
+      south_america: 30_000,
+    },
     legacyLibrary: 2.6,
     color: '#a95f70',
   },
@@ -1669,7 +1985,7 @@ function generatedSoftwareSeed(market: MarketId, index: number): CompanySeedData
   const affinity = generatedAffinity(market);
   const topGenre = [...GENRE_IDS].sort((a, b) => affinity[b] - affinity[a])[0] ?? 'action';
   const marketName = MARKETS[market].name;
-  const hue = (index * 47 + (market === 'jp' ? 19 : market === 'na' ? 139 : 259)) % 360;
+  const hue = (index * 47 + MARKET_HUE_OFFSETS[market]) % 360;
   const cash = 34 + rosterRng.next() * 38;
   const softwareStrength = 44 + rosterRng.next() * 23;
   const homeReach = 58 + rosterRng.next() * 30;
@@ -1690,7 +2006,7 @@ function generatedSoftwareSeed(market: MarketId, index: number): CompanySeedData
     morale: Math.round((68 + rosterRng.next() * 20) * 10) / 10,
     risk: Math.round((42 + rosterRng.next() * 30) * 10) / 10,
     hardwareAmbition: Math.round((24 + rosterRng.next() * 52) * 10) / 10,
-    distribution: { jp: market === 'jp' ? homeReach : 0, na: market === 'na' ? homeReach : 0, eu: market === 'eu' ? homeReach : 0 },
+    distribution: { [market]: homeReach },
     genreAffinity: affinity,
     devSlots: rosterRng.next() < 0.3 ? 4 : 3,
     hasMillionSeller: false,
@@ -1703,6 +2019,14 @@ const EXTRA_SOFTWARE_SEEDS: CompanySeedData[] = [
   ...Array.from({ length: 8 }, (_, index) => generatedSoftwareSeed('jp', index)),
   ...Array.from({ length: 9 }, (_, index) => generatedSoftwareSeed('na', index)),
   ...Array.from({ length: 9 }, (_, index) => generatedSoftwareSeed('eu', index)),
+  ...Array.from({ length: 3 }, (_, index) => generatedSoftwareSeed('east_eu', index)),
+  ...Array.from({ length: 4 }, (_, index) => generatedSoftwareSeed('china', index)),
+  ...Array.from({ length: 3 }, (_, index) => generatedSoftwareSeed('east_asia', index)),
+  ...Array.from({ length: 2 }, (_, index) => generatedSoftwareSeed('india', index)),
+  ...Array.from({ length: 2 }, (_, index) => generatedSoftwareSeed('russia', index)),
+  ...Array.from({ length: 1 }, (_, index) => generatedSoftwareSeed('middle_east', index)),
+  ...Array.from({ length: 1 }, (_, index) => generatedSoftwareSeed('africa', index)),
+  ...Array.from({ length: 3 }, (_, index) => generatedSoftwareSeed('south_america', index)),
 ];
 
 export const COMPANY_SEEDS: CompanySeedData[] = [
@@ -1806,14 +2130,13 @@ function generatedLegacyGames(): LegacyGameSeed[] {
     if (platform) games.push(generatedLegacyGameFor(seed, platform, games.length));
   }
   for (const seed of EXTRA_SOFTWARE_SEEDS) {
-    const homeConsoles = LEGACY_CONSOLES.filter((console) => {
-      const owner = COMPANY_SEEDS.find((company) => company.id === console.ownerId);
-      return owner?.home === seed.home;
-    });
+    const homeConsoles = LEGACY_CONSOLES.filter(
+      (console) => (console.installedBase[seed.home] ?? 0) > 0,
+    );
     const platform = rosterRng.weighted(
       homeConsoles.map((console) => ({
         value: console,
-        weight: Math.max(1, console.installedBase[seed.home]),
+        weight: Math.max(1, console.installedBase[seed.home] ?? 0),
       })),
     );
     games.push(generatedLegacyGameFor(seed, platform, games.length));

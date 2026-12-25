@@ -1,4 +1,15 @@
-export type MarketId = 'jp' | 'na' | 'eu';
+export type MarketId =
+  | 'jp'
+  | 'na'
+  | 'eu'
+  | 'east_eu'
+  | 'china'
+  | 'east_asia'
+  | 'india'
+  | 'russia'
+  | 'middle_east'
+  | 'africa'
+  | 'south_america';
 
 export type GenreId =
   | 'rpg'

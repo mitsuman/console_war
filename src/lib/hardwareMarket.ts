@@ -58,7 +58,9 @@ export function buildHardwareMarket(history: History, index: number): HardwareMa
   const currentIndex = Math.max(0, Math.min(index, history.snapshots.length - 1));
   const current = history.snapshots[currentIndex];
   const cumulativeSoftware = new Map<string, { units: number; revenue: number }>();
-  const lifetimeDiscardByMarket = { jp: 0, na: 0, eu: 0 };
+  const lifetimeDiscardByMarket = Object.fromEntries(
+    MARKET_IDS.map((market) => [market, 0]),
+  ) as Record<MarketId, number>;
 
   for (let month = 0; month <= currentIndex; month += 1) {
     const snapshot = history.snapshots[month];
@@ -104,21 +106,27 @@ export function buildHardwareMarket(history: History, index: number): HardwareMa
         a.name.localeCompare(b.name, 'ja'),
     );
 
-  const householdsByMarket = { ...(current.gamingHouseholds ?? { jp: 0, na: 0, eu: 0 }) };
-  const capacityByMarket = {
-    jp: householdsByMarket.jp * GAMING_HOUSEHOLD_CONSOLE_LIMIT,
-    na: householdsByMarket.na * GAMING_HOUSEHOLD_CONSOLE_LIMIT,
-    eu: householdsByMarket.eu * GAMING_HOUSEHOLD_CONSOLE_LIMIT,
-  };
-  const activeByMarket = { jp: 0, na: 0, eu: 0 };
+  const householdsByMarket = Object.fromEntries(
+    MARKET_IDS.map((market) => [market, current.gamingHouseholds?.[market] ?? 0]),
+  ) as Record<MarketId, number>;
+  const capacityByMarket = Object.fromEntries(
+    MARKET_IDS.map((market) => [
+      market,
+      householdsByMarket[market] * GAMING_HOUSEHOLD_CONSOLE_LIMIT,
+    ]),
+  ) as Record<MarketId, number>;
+  const activeByMarket = Object.fromEntries(
+    MARKET_IDS.map((market) => [market, 0]),
+  ) as Record<MarketId, number>;
   for (const console of current.consoles) {
     for (const market of MARKET_IDS) activeByMarket[market] += console.installedBase[market];
   }
-  const discardByMarket = {
-    jp: current.market?.householdDiscardUnits?.jp ?? 0,
-    na: current.market?.householdDiscardUnits?.na ?? 0,
-    eu: current.market?.householdDiscardUnits?.eu ?? 0,
-  };
+  const discardByMarket = Object.fromEntries(
+    MARKET_IDS.map((market) => [
+      market,
+      current.market?.householdDiscardUnits?.[market] ?? 0,
+    ]),
+  ) as Record<MarketId, number>;
 
   return {
     rows,
