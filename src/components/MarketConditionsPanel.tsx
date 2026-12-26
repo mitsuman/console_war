@@ -23,7 +23,7 @@ export function MarketConditionsPanel({
     return (
       <div className={`market-conditions market-conditions--compact ${tone === 'dark' ? 'market-conditions--dark' : ''}`}>
         <div className="market-conditions__metrics">
-          <span>普及 {formatUnits(conditions.installedBase, '台')}</span>
+          <span>実稼働台数 {formatUnits(conditions.installedBase, '台')}</span>
           <span>月間ハード {formatUnits(conditions.hardwareUnits, '台')}</span>
           <span>月間ソフト {formatUnits(conditions.softwareUnits, '本')}</span>
         </div>
@@ -55,7 +55,7 @@ export function MarketConditionsPanel({
     <div className={`market-conditions ${tone === 'dark' ? 'market-conditions--dark' : ''}`}>
       <div className="market-conditions__metrics market-conditions__metrics--full">
         <div>
-          <span>普及台数</span>
+          <span>実稼働台数</span>
           <strong>{formatUnits(conditions.installedBase, '台')}</strong>
         </div>
         <div>

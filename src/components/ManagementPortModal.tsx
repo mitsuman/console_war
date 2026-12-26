@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { GENRES, MARKETS } from '../sim/data';
+import { GENRES, MARKETS, MARKET_IDS } from '../sim/data';
 import { ACTIONS_PER_MONTH, getPlatformPerformance, getPlatformSoftwareDemandFactor, getPlayerPortPreview } from '../sim/engine';
 import type {
   ConsoleState,
@@ -20,6 +20,7 @@ import {
   MANAGEMENT_SCALE_LABELS,
   findPlayer,
   getDevelopmentLineViews,
+  getDefaultGameMarkets,
   getPortCandidates,
 } from '../lib/management';
 import { MarketConditionsPanel } from './MarketConditionsPanel';
@@ -46,7 +47,7 @@ const INITIAL_PRINT_SUGGESTION: Record<Scale, number> = {
 };
 
 function totalInstalled(console: ConsoleState): number {
-  return console.installedBase.jp + console.installedBase.na + console.installedBase.eu;
+  return MARKET_IDS.reduce((sum, market) => sum + console.installedBase[market], 0);
 }
 
 function ownerShortName(snapshot: MonthSnapshot, console: ConsoleState): string {
@@ -82,7 +83,7 @@ export function PortGameModal({
   const [lineId, setLineId] = useState<string | undefined>(initialLineId);
   const [marketingLevel, setMarketingLevel] = useState<MarketingLevel>('normal');
   const [markets, setMarkets] = useState<Partial<Record<MarketId, MarketLaunchMode>>>(() =>
-    Object.fromEntries(foreignMarkets.map((market) => [market, 'localized' as const])),
+    getDefaultGameMarkets(company, foreignMarkets),
   );
   const [initialPrintMode, setInitialPrintMode] = useState<'manual' | 'auto'>('manual');
   const [initialPrintWan, setInitialPrintWan] = useState(
@@ -279,7 +280,7 @@ export function PortGameModal({
                     >
                       <strong>{console.name}</strong>
                       <span>
-                        {ownerShortName(snapshot, console)} / 累計 {formatUnits(totalInstalled(console), '台')}
+                        {ownerShortName(snapshot, console)} / 実稼働台数 {formatUnits(totalInstalled(console), '台')}
                       </span>
                       <small>
                         ハード性能 +{performance?.qualityBonus ?? 0}点 / ソフト需要 +
@@ -427,10 +428,19 @@ export function PortGameModal({
                           {formatOku(conditions.localizationCosts[sourceGame.scale], 1)}
                         </span>
                       </div>
+                      <div className="mg-market-strategy__platform">
+                        <span>{targetConsole?.name ?? '選択中ハード'}の実稼働数</span>
+                        <strong>{formatUnits(targetConsole?.installedBase[market] ?? 0, '台')}</strong>
+                        {targetConsole && conditions.installedBase > 0 ? (
+                          <small>
+                            {formatPercent(targetConsole.installedBase[market] / conditions.installedBase, 1)}
+                          </small>
+                        ) : null}
+                      </div>
                       <MarketConditionsPanel conditions={conditions} tone="dark" />
                       {closed ? (
                         <small className="mg-market-strategy__closed">
-                          現在の販路は販売停止中。海外販路・為替で再開できる。
+                          現在の販路は販売停止中。初期選択は「現地化しない」。海外販路・為替で再開できる。
                         </small>
                       ) : null}
                       <div className="mg-options mg-options--three" role="group" aria-label={`${MARKETS[market].name}の販売方法`}>

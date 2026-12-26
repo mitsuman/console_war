@@ -19,9 +19,14 @@ import {
   suggestNewGameTitle,
 } from './engine';
 import { SIMULATION_MONTHS, START_YEAR, dateLabel, yearOf } from './time';
-import { GENRE_IDS } from './data';
+import { GENRE_IDS, MARKET_IDS } from './data';
 import { getForeignMarkets } from './trade';
-import { getBankStatus, getDevelopmentLineViews, getOwnOrganicMillionSellers } from '../lib/management';
+import {
+  getBankStatus,
+  getDefaultGameMarkets,
+  getDevelopmentLineViews,
+  getOwnOrganicMillionSellers,
+} from '../lib/management';
 import { getEnterableWorldMarkets } from './world';
 import type {
   ConsoleDesign,
@@ -32,6 +37,7 @@ import type {
   MediaId,
   MonthSnapshot,
   Scale,
+  CompanyState,
 } from './types';
 
 function installedTotal(snapshot: MonthSnapshot, consoleId: string): number {
@@ -1369,5 +1375,16 @@ describe('management mode engine', () => {
     expect(
       europe.commandResults.find((candidate) => candidate.type === 'set-trade-policy')?.ok,
     ).toBe(true);
+  });
+
+  it('defaults locked foreign markets to no localization and entered markets to localized', () => {
+    const tradeModes = Object.fromEntries(
+      MARKET_IDS.map((market) => [market, 'closed']),
+    ) as CompanyState['tradeModes'];
+    tradeModes.na = 'subsidiary';
+    const defaults = getDefaultGameMarkets({ tradeModes }, ['na', 'eu', 'china']);
+    expect(defaults.na).toBe('localized');
+    expect(defaults.eu).toBe('export');
+    expect(defaults.china).toBe('export');
   });
 });

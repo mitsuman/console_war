@@ -26,6 +26,8 @@ import type {
   History,
   ManagementCommand,
   ManagementDifficulty,
+  MarketId,
+  MarketLaunchMode,
   MonthSnapshot,
   RoomMode,
 } from '../sim/types';
@@ -183,6 +185,19 @@ export const MANAGEMENT_COMPANIES: ManagementCompanyInfo[] = COMPANY_SEEDS.filte
 
 export function getManagementCompanyInfo(companyId: string): ManagementCompanyInfo | undefined {
   return MANAGEMENT_COMPANIES.find((company) => company.id === companyId);
+}
+
+/** 新作・移植の販売方法の初期値。未進出の海外市場は現地化しない（コスト0）。 */
+export function getDefaultGameMarkets(
+  company: Pick<CompanyState, 'tradeModes'> | undefined,
+  markets: MarketId[],
+): Partial<Record<MarketId, MarketLaunchMode>> {
+  return Object.fromEntries(
+    markets.map((market) => [
+      market,
+      company && company.tradeModes[market] !== 'closed' ? 'localized' : 'export',
+    ]),
+  );
 }
 
 export function platformName(snapshot: MonthSnapshot, platformId: string): string {

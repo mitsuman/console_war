@@ -4,6 +4,7 @@ import {
   GENRES,
   GENRE_IDS,
   MARKETS,
+  MARKET_IDS,
   MEDIA_AVAILABLE_FROM,
   MEDIA_PARTS,
   RAM_PARTS,
@@ -54,6 +55,7 @@ import {
   defaultConsolePlan,
   getDevelopmentLineViews,
   findPlayer,
+  getDefaultGameMarkets,
   platformName,
   previewGameForQueue,
 } from '../lib/management';
@@ -88,7 +90,7 @@ const INITIAL_PRINT_SUGGESTION: Record<Scale, number> = {
 };
 
 function totalInstalled(console: ConsoleState): number {
-  return console.installedBase.jp + console.installedBase.na + console.installedBase.eu;
+  return MARKET_IDS.reduce((sum, market) => sum + console.installedBase[market], 0);
 }
 
 function ownerShortName(snapshot: MonthSnapshot, console: ConsoleState): string {
@@ -160,7 +162,7 @@ export function NewGameModal({
   const [salt, setSalt] = useState(1);
   const [lineId, setLineId] = useState<string | undefined>(initialLineId);
   const [markets, setMarkets] = useState<Partial<Record<MarketId, MarketLaunchMode>>>(() =>
-    Object.fromEntries(foreignMarkets.map((market) => [market, 'localized' as const])),
+    getDefaultGameMarkets(company, foreignMarkets),
   );
   const [initialPrintMode, setInitialPrintMode] = useState<'manual' | 'auto'>('manual');
   const [initialPrintWan, setInitialPrintWan] = useState(INITIAL_PRINT_SUGGESTION.medium);
@@ -373,7 +375,7 @@ export function NewGameModal({
                       >
                         <strong>{console.name}</strong>
                         <span>
-                          {ownerShortName(snapshot, console)} / 累計 {formatUnits(totalInstalled(console), '台')}
+                          {ownerShortName(snapshot, console)} / 実稼働台数 {formatUnits(totalInstalled(console), '台')}
                         </span>
                         <small>
                           ハード性能 +{performance.qualityBonus}点 / ソフト需要 +{Math.round((demandFactor - 1) * 100)}%
@@ -629,10 +631,21 @@ export function NewGameModal({
                           {formatOku(conditions.localizationCosts[scale], 1)}
                         </span>
                       </div>
+                      {platformState ? (
+                        <div className="mg-market-strategy__platform">
+                          <span>{platformState.name}の実稼働数</span>
+                          <strong>{formatUnits(platformState.installedBase[market], '台')}</strong>
+                          {conditions.installedBase > 0 ? (
+                            <small>
+                              {formatPercent(platformState.installedBase[market] / conditions.installedBase, 1)}
+                            </small>
+                          ) : null}
+                        </div>
+                      ) : null}
                       <MarketConditionsPanel conditions={conditions} tone="dark" />
                       {closed ? (
                         <small className="mg-market-strategy__closed">
-                          現在の販路は販売停止中。海外販路・為替で再開できる。
+                          現在の販路は販売停止中。初期選択は「現地化しない」。海外販路・為替で再開できる。
                         </small>
                       ) : null}
                       <div className="mg-options mg-options--three" role="group" aria-label={`${MARKETS[market].name}の販売方法`}>
